@@ -194,15 +194,35 @@ The sky appears blue because molecules in Earth's atmosphere scatter sunlight in
 ---
 
 ### Step 7: Accessing Ollama as a Local API
-Ollama runs an HTTP REST API on port `11434`. You can query your Pi Zero 2 W over your local network:
+By default, Ollama listens only on localhost (127.0.0.1), meaning it cannot
+accept API requests from other devices on your network. To access Ollama
+remotely, configure it to listen on all network interfaces (0.0.0.0) using
+port 11434.
 
-```bash
-curl http://pizero.local:11434/api/generate -d '{
-  "model": "smollm2:135m-instruct-q4_K_S",
-  "prompt": "Write a 3-line haiku about a robot.",
-  "stream": false
-}'
-```
+Configure Ollama for network access:
+
+1. Open the Ollama service configuration:
+   ```bash
+   sudo systemctl edit ollama
+   ```
+2. Add the following configuration:
+   ```ini
+   [Service]
+   Environment="OLLAMA_HOST=0.0.0.0:11434"
+   ```
+3. Save and exit (`Ctrl+O`, `Enter`, `Ctrl+X`), then reload systemd and restart Ollama:
+   ```bash
+   sudo systemctl daemon-reload
+   sudo systemctl restart ollama
+   ```
+4. Now you can query your Pi Zero 2 W over your local network:
+   ```bash
+   curl http://pizero.local:11434/api/generate -d '{
+     "model": "smollm2:135m-instruct-q4_K_S",
+     "prompt": "Write a 3-line haiku about a robot.",
+     "stream": false
+   }'
+   ```
 
 ---
 
